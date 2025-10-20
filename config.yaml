@@ -1,0 +1,84 @@
+# leg_rag/config.yaml
+
+# --- 경로 설정 ---
+paths:
+  base_dir: "."
+  assets_dir: "${paths.base_dir}/assets"
+  data_dir: "${paths.assets_dir}/data"
+  raw_data_dir: "${paths.data_dir}/raw"
+  processed_data_dir: "${paths.data_dir}/processed"
+  models_dir: "${paths.assets_dir}/models"
+  indices_dir: "${paths.assets_dir}/indices"
+  logs_dir: "${paths.base_dir}/logs"
+  eval_results_dir: "${paths.base_dir}/eval/results"
+  merged_data_path: "${paths.processed_data_dir}/merged_all_data.jsonl"
+
+data:
+  split_ratio:
+    train: 0.8
+    val: 0.1
+    test: 0.1
+  random_seed: 42
+
+# --- 컴포넌트별 설정 ---
+retriever:
+  corpus_path: "${paths.processed_data_dir}/rag1.jsonl" # RAG1(without title)
+  # corpus_path: "${paths.processed_data_dir}/rag2.jsonl" # RAG2(with title)
+  bm25_top_k: 20
+  faiss_index_path: "${paths.indices_dir}/faiss/rag1_faiss.index"
+  embedding_path:   "${paths.indices_dir}/faiss/rag1_embeddings.npy"
+  ids_path:         "${paths.indices_dir}/faiss/rag1_ids.npy"
+  meta_path:        "${paths.indices_dir}/faiss/rag1_meta.json"
+
+
+reranker:
+  model_name: 'nlpai-lab/KURE-v1'
+
+filter:
+  idf_path: "${paths.processed_data_dir}/idf.json"
+  embedding_model_name: 'nlpai-lab/KURE-v1'
+  top_k: 20
+  gamma: 0.2
+
+generator:
+  ollama_model_name: 'gemma3:1b-it-fp16'
+
+# --- 실험 설정 ---
+experiment:
+  mini:   "${paths.processed_data_dir}/mini_test_set.jsonl"
+  sample: "${paths.processed_data_dir}/sample_test_set.jsonl"
+  small:  "${paths.processed_data_dir}/small_test_set.jsonl"
+  medium: "${paths.processed_data_dir}/medium_test_set.jsonl"
+  large:  "${paths.processed_data_dir}/large_test_set.jsonl"
+  extra:  "${paths.processed_data_dir}/extra_test_set.jsonl"
+  test_10: "${paths.processed_data_dir}/test_10.jsonl"
+  test_100: "${paths.processed_data_dir}/test_100.jsonl"
+  test_1000: "${paths.processed_data_dir}/test_1000.jsonl"
+  tiers:
+    mini: 10
+    sample: 100
+    small: 1000
+    medium: 3000
+    large: 5000
+    extra: 10000
+    test_10: 10
+    test_100: 100
+    test_1000: 1000
+
+  mode: 'test_1000'  # 'mini', 'sample', 'small', 'medium', 'large', 'extra'
+  k: 3           # Hit Rate@K, NDCG@K
+
+compressor:
+  # 요약에 사용할 LLM 모델.
+  ollama_model_name: 'gemma3:1b-it-fp16'
+
+llm_judge:
+  # 평가에 사용할 모델
+  ollama_model_name:
+    # - 'gpt-oss:20b'
+    - 'gemma3:12b'
+    # - 'gemma3:4b'
+    # - 'llama3.2:3b'
+    # - 'phi3:3.8b'
+    # - 'exaone3.5:7.8b'
+    # - 'llama3.1:8b'
